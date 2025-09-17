@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Marks Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: clamp(20px, 4vw, 32px);
+      font-weight: 600;
+    }
+
+    .group {
+      background: #f8f9fa;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 10px;
+      border-left: 4px solid #007bff;
+    }
+
+    .group h3 {
+      margin: 0 0 15px 0;
+      color: #007bff;
+      font-size: clamp(14px, 3vw, 18px);
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: grid;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    /* Mobile First - 1 column */
+    .input-row {
+      grid-template-columns: 1fr;
+    }
+
+    /* Tablet - 2 columns */
+    @media (min-width: 600px) {
+      .input-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .container {
+        padding: 25px;
+      }
+    }
+
+    /* Desktop - 3 columns */
+    @media (min-width: 900px) {
+      .input-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .container {
+        padding: 30px;
+      }
+    }
+
+    /* Large Desktop - maintain 3 columns but with better spacing */
+    @media (min-width: 1200px) {
+      .container {
+        padding: 40px;
+      }
+      
+      .group {
+        padding: 20px;
+        margin: 20px 0;
+      }
+    }
+
+    .input-group {
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+      font-size: clamp(12px, 2.5vw, 14px);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: clamp(14px, 3vw, 16px);
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+      transform: translateY(-1px);
+    }
+
+    input[type="number"]:invalid {
+      border-color: #dc3545;
+    }
+
+    /* Button Styles - Stack on mobile */
+    .button-container {
+      display: grid;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    /* Mobile - Stack buttons */
+    .button-container {
+      grid-template-columns: 1fr;
+    }
+
+    /* Tablet and up - Side by side */
+    @media (min-width: 600px) {
+      .button-container {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    button {
+      padding: 15px 20px;
+      font-size: clamp(14px, 3vw, 18px);
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      touch-action: manipulation; /* Better touch response */
+    }
+
+    .calculate-btn {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      color: white;
+    }
+
+    .calculate-btn:hover, .calculate-btn:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+    }
+
+    .clear-btn {
+      background: #6c757d;
+      color: white;
+    }
+
+    .clear-btn:hover, .clear-btn:focus {
+      background: #5a6268;
+      transform: translateY(-1px);
+    }
+
+    /* Active state for touch devices */
+    button:active {
+      transform: translateY(0);
+    }
+
+    .result {
+      margin-top: 30px;
+      padding: 25px;
+      font-size: clamp(16px, 4vw, 20px);
+      font-weight: bold;
+      text-align: center;
+      background: linear-gradient(135deg, #28a745, #20c997);
+      border: none;
+      border-radius: 15px;
+      color: white;
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .breakdown {
+      margin-top: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border-radius: 15px;
+      font-size: clamp(12px, 2.5vw, 14px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border: 1px solid #dee2e6;
+    }
+
+    .breakdown h4 {
+      margin: 0 0 15px 0;
+      color: #333;
+      font-size: clamp(14px, 3vw, 16px);
+    }
+
+    .breakdown-grid {
+      display: grid;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    /* Mobile - 1 column for breakdown */
+    .breakdown-grid {
+      grid-template-columns: 1fr;
+    }
+
+    /* Tablet - 2 columns */
+    @media (min-width: 600px) {
+      .breakdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Desktop - 3 columns */
+    @media (min-width: 900px) {
+      .breakdown-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .breakdown-item {
+      background: linear-gradient(145deg, #ffffff, #f1f3f4);
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #007bff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .breakdown-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0,123,255,0.2);
+    }
+
+    .breakdown-item strong {
+      color: #007bff;
+      font-size: 1.1em;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .score-highlight {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+
+    .percentage-bar {
+      width: 100%;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .percentage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #28a745, #20c997);
+      border-radius: 4px;
+      transition: width 1s ease-in-out;
+    }
+
+    .additional-grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    /* Always 2 columns for MKC and Attendance */
+    .additional-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grade-info {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: bold;
+      font-size: clamp(16px, 3.5vw, 18px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .grade-a { 
+      background: linear-gradient(135deg, #d4edda, #c3e6cb); 
+      color: #155724; 
+      border: 2px solid #28a745;
+    }
+    .grade-b { 
+      background: linear-gradient(135deg, #cce5ff, #b8daff); 
+      color: #004085; 
+      border: 2px solid #007bff;
+    }
+    .grade-c { 
+      background: linear-gradient(135deg, #fff3cd, #ffeaa7); 
+      color: #856404; 
+      border: 2px solid #ffc107;
+    }
+    .grade-d { 
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb); 
+      color: #721c24; 
+      border: 2px solid #dc3545;
+    }
+
+    /* Mobile specific adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 5px;
+      }
+      
+      .container {
+        padding: 15px;
+        border-radius: 10px;
+      }
+      
+      .group {
+        padding: 12px;
+        margin: 12px 0;
+      }
+      
+      input[type="number"] {
+        padding: 10px 12px;
+      }
+      
+      button {
+        padding: 12px 15px;
+      }
+    }
+
+    /* Large screen optimizations */
+    @media (min-width: 1400px) {
+      .container {
+        max-width: 1000px;
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      
+      .container {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+      
+      button {
+        display: none;
+      }
+    }
+
+    /* High DPI displays */
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+      input[type="number"], button {
+        border-width: 1px;
+      }
+    }
+
+    /* Landscape orientation on mobile */
+    @media (max-height: 600px) and (orientation: landscape) {
+      .container {
+        margin: 5px auto;
+      }
+      
+      h2 {
+        margin-bottom: 15px;
+      }
+      
+      .group {
+        margin: 10px 0;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎓 Student Marks Calculator</h2>
+
+    <!-- Group 1 -->
+    <div class="group">
+      <h3>📝 Group 1 (Max: 110 → 10 points)</h3>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Assignment 1:</label>
+          <input type="number" id="assi1" value="0" max="30" min="0">
+        </div>
+        <div class="input-group">
+          <label>Assignment 2:</label>
+          <input type="number" id="assi2" value="0" max="30" min="0">
+        </div>
+        <div class="input-group">
+          <label>CIA 1:</label>
+          <input type="number" id="cia1" value="0" max="50" min="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 2 -->
+    <div class="group">
+      <h3>📝 Group 2 (Max: 110 → 10 points)</h3>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Assignment 3:</label>
+          <input type="number" id="assi3" value="0" max="30" min="0">
+        </div>
+        <div class="input-group">
+          <label>Assignment 4:</label>
+          <input type="number" id="assi4" value="0" max="30" min="0">
+        </div>
+        <div class="input-group">
+          <label>CIA 2:</label>
+          <input type="number" id="cia2" value="0" max="50" min="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 3 -->
+    <div class="group">
+      <h3>📝 Group 3 (Max: 130 → 10 points)</h3>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Assignment 5:</label>
+          <input type="number" id="assi5" value="0" max="30" min="0">
+        </div>
+        <div class="input-group">
+          <label>CIA 3:</label>
+          <input type="number" id="cia3" value="0" max="100" min="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Components -->
+    <div class="group">
+      <h3>🎯 Additional Components</h3>
+      <div class="input-row">
+        <div class="input-group">
+          <label>MKC (out of 5):</label>
+          <input type="number" id="mkc" value="0" max="5" min="0" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>Attendance (out of 5):</label>
+          <input type="number" id="attendance" value="0" max="5" min="0" step="0.1">
+        </div>
+      </div>
+    </div>
+
+    <div class="button-container">
+      <button class="calculate-btn" onclick="calculateTotal()">🧮 Calculate Total Marks</button>
+      <button class="clear-btn" onclick="clearAll()">🗑️ Clear All</button>
+    </div>
+
+    <div class="result" id="output" style="display: none;"></div>
+    <div class="breakdown" id="breakdown" style="display: none;"></div>
+  </div>
+
+  <script>
+    function validateInput(value, max) {
+      if (value < 0) return 0;
+      if (value > max) return max;
+      return value;
+    }
+
+    function getGrade(percentage) {
+      if (percentage >= 90) return { grade: 'A+', class: 'grade-a', message: 'Outstanding!' };
+      if (percentage >= 80) return { grade: 'A', class: 'grade-a', message: 'Excellent!' };
+      if (percentage >= 70) return { grade: 'B+', class: 'grade-b', message: 'Very Good!' };
+      if (percentage >= 60) return { grade: 'B', class: 'grade-b', message: 'Good!' };
+      if (percentage >= 50) return { grade: 'C', class: 'grade-c', message: 'Average' };
+      if (percentage >= 40) return { grade: 'D', class: 'grade-c', message: 'Below Average' };
+      return { grade: 'F', class: 'grade-d', message: 'Fail' };
+    }
+
+    function calculateTotal() {
+      // Input validation and parsing
+      let assi1 = validateInput(parseFloat(document.getElementById('assi1').value) || 0, 30);
+      let assi2 = validateInput(parseFloat(document.getElementById('assi2').value) || 0, 30);
+      let cia1 = validateInput(parseFloat(document.getElementById('cia1').value) || 0, 50);
+      
+      let assi3 = validateInput(parseFloat(document.getElementById('assi3').value) || 0, 30);
+      let assi4 = validateInput(parseFloat(document.getElementById('assi4').value) || 0, 30);
+      let cia2 = validateInput(parseFloat(document.getElementById('cia2').value) || 0, 50);
+      
+      let assi5 = validateInput(parseFloat(document.getElementById('assi5').value) || 0, 30);
+      let cia3 = validateInput(parseFloat(document.getElementById('cia3').value) || 0, 100);
+      
+      let mkc = validateInput(parseFloat(document.getElementById('mkc').value) || 0, 5);
+      let attendance = validateInput(parseFloat(document.getElementById('attendance').value) || 0, 5);
+
+      // Group calculations
+      let group1Total = assi1 + assi2 + cia1;
+      let group1Converted = (group1Total / 110) * 10;
+      let group1Percentage = (group1Total / 110) * 100;
+
+      let group2Total = assi3 + assi4 + cia2;
+      let group2Converted = (group2Total / 110) * 10;
+      let group2Percentage = (group2Total / 110) * 100;
+
+      let group3Total = assi5 + cia3;
+      let group3Converted = (group3Total / 130) * 10;
+      let group3Percentage = (group3Total / 130) * 100;
+
+      // Final calculations
+      let finalTotal = group1Converted + group2Converted + group3Converted + mkc + attendance;
+      let overallPercentage = (finalTotal / 40) * 100;
+      
+      // Round to 2 decimal places
+      finalTotal = Math.round(finalTotal * 100) / 100;
+      overallPercentage = Math.round(overallPercentage * 100) / 100;
+
+      // Get grade information
+      let gradeInfo = getGrade(overallPercentage);
+
+      // Display results
+      document.getElementById('output').style.display = 'block';
+      document.getElementById('output').innerHTML = `
+        <div style="font-size: 1.5em; margin-bottom: 15px;">🎯 FINAL RESULTS</div>
+        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; margin: 15px 0;">
+          <div style="font-size: 1.8em; margin-bottom: 10px;">
+            📊 <span class="score-highlight">${finalTotal} / 40</span>
+          </div>
+          <div style="font-size: 1.2em;">
+            � Overall: <span style="color: #ffd700; font-weight: bold;">${overallPercentage}%</span>
+          </div>
+        </div>
+        <div class="grade-info ${gradeInfo.class}">
+          🏆 Grade: ${gradeInfo.grade} - ${gradeInfo.message}
+        </div>
+      `;
+
+      // Display breakdown
+      document.getElementById('breakdown').style.display = 'block';
+      document.getElementById('breakdown').innerHTML = `
+        <h4 style="text-align: center; color: #333; margin-bottom: 20px; font-size: 1.3em;">
+          📋 Performance Analysis
+        </h4>
+        <div class="breakdown-grid">
+          <div class="breakdown-item">
+            <strong>📝 Group 1</strong>
+            <div>Raw Score: <span class="score-highlight">${group1Total}/110</span></div>
+            <div>Converted: <span class="score-highlight">${Math.round(group1Converted * 100) / 100}/10</span></div>
+            <div>Performance: ${Math.round(group1Percentage * 100) / 100}%</div>
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: ${group1Percentage}%"></div>
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <strong>📝 Group 2</strong>
+            <div>Raw Score: <span class="score-highlight">${group2Total}/110</span></div>
+            <div>Converted: <span class="score-highlight">${Math.round(group2Converted * 100) / 100}/10</span></div>
+            <div>Performance: ${Math.round(group2Percentage * 100) / 100}%</div>
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: ${group2Percentage}%"></div>
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <strong>📝 Group 3</strong>
+            <div>Raw Score: <span class="score-highlight">${group3Total}/130</span></div>
+            <div>Converted: <span class="score-highlight">${Math.round(group3Converted * 100) / 100}/10</span></div>
+            <div>Performance: ${Math.round(group3Percentage * 100) / 100}%</div>
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: ${group3Percentage}%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="additional-grid">
+          <div class="breakdown-item">
+            <strong>🎯 MKC Score</strong>
+            <div class="score-highlight" style="font-size: 1.3em;">${mkc}/5</div>
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: ${(mkc/5)*100}%"></div>
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <strong>📅 Attendance</strong>
+            <div class="score-highlight" style="font-size: 1.3em;">${attendance}/5</div>
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: ${(attendance/5)*100}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function clearAll() {
+      const inputs = document.querySelectorAll('input[type="number"]');
+      inputs.forEach(input => input.value = 0);
+      document.getElementById('output').style.display = 'none';
+      document.getElementById('breakdown').style.display = 'none';
+    }
+
+    // Auto-calculate on input change
+    document.addEventListener('DOMContentLoaded', function() {
+      const inputs = document.querySelectorAll('input[type="number"]');
+      inputs.forEach(input => {
+        input.addEventListener('input', function() {
+          // Optional: Auto-calculate on every input change
+          // calculateTotal();
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
